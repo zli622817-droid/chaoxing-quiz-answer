@@ -1,6 +1,6 @@
 ---
 name: chaoxing-quiz-answer
-description: "在学习通（超星/chaoxing）章节练习、课程测验、在线考试页面批量协助作答：整卷提取题目与选项、判定答案、批量勾选单选/多选/判断、把主观题答案写入 UEditor 并逐题保存、整卷回读复核。当用户在豆包内置浏览器打开学习通考试/练习标签页并要求答题、刷题、填写测验答案时使用；覆盖选择题自动保存与主观题编辑器同步保存流程。交卷一律留给用户。"
+description: "在学习通（超星/chaoxing）章节练习、课程测验、在线考试、AI 情景对话（situationalDialogue）、阶梯闯关等页面协助作答：整卷提取题目与选项、判定答案、批量勾选单选/多选/判断、把主观题答案写入 UEditor 并逐题保存、整卷回读复核；AI 对话类任务按工况-质询-纠错-汇总推进。当用户在豆包内置浏览器打开学习通考试/练习/AI 实践标签页并要求答题、刷题、填写测验或对话答案时使用；覆盖选择题自动保存、主观题编辑器同步保存，以及禁止粘贴输入框的 execCommand 注入。交卷/评估一律留给用户。"
 ---
 
 # 学习通（超星）批量答题
@@ -41,3 +41,10 @@ description: "在学习通（超星/chaoxing）章节练习、课程测验、在
 ## 分页界面兜底
 
 若打开的是一题一屏的 `reVersionTestStartNew` 分页页（DOM 只有一个 `.questionLi`，无整卷数据）：优先请用户切到整卷预览；无法切换时，按“读当前题 → 作答 → 点“下一题”(`getTheNextQuestion(1)`)”逐题 traversal，不要用无 cookie 的 `http_get` 直接抓页面（会落到登录页）。
+
+## AI 情景对话 / 阶梯闯关类任务
+
+- `situationalDialogue`（AI 情景对话）：先读任务说明，按“工况描述 → 主动质询（牌号含义/供货状态/性能指标/合金元素，至少 3 类）→ 识别并反驳错误推荐 → 给正确牌号与工艺 → 汇总技术清单”推进；AI 自我纠正不代表学生完成了纠错，我方发言必须明确说出“错误—失效后果—正确方案”。详见 [references/situational-dialogue.md](references/situational-dialogue.md)。
+- `think-ladder`（阶梯闯关）：页面空白、`load-data` 接口 302 跳 `passport2` 且 CORS 报错时，是登录态失效，交接用户登录，不绕过。
+- 对话输入框普遍禁止粘贴：`typeText` 长文本会被清空，改用 `execCommand('insertText')` 注入、等待发送按钮异步启用后回车发送。详见 [references/input-paste.md](references/input-paste.md)。
+- “结束练习并评估 / 提交”等最终按钮默认留给用户；系统自动出分后只汇报成绩与分项，不代点提交。
